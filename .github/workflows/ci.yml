@@ -39,7 +39,7 @@ jobs:
       - run: npm run build
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [backend, ai-service, frontend]
     env:
       AUTH_RATE_LIMIT: "500"
