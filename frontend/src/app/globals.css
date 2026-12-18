@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #f6f8fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #eef2f7;
+  --muted-foreground: #5b6678;
+  --border: #e3e8ef;
+  --primary: #2458d3;
+  --primary-foreground: #ffffff;
+  --destructive: #c62f3b;
+  --success: #15803d;
+  --warning: #a16207;
+  --sidebar: #0c1830;
+  --sidebar-foreground: #aab8d0;
+  --sidebar-active: #1b2e55;
+  --chart-1: #2458d3;
+  --chart-2: #0f9d8a;
+  --chart-3: #d08a12;
+}
+
+.dark {
+  --background: #090f1d;
+  --foreground: #e6ebf4;
+  --card: #101a2e;
+  --muted: #1a2740;
+  --muted-foreground: #98a6bd;
+  --border: #243350;
+  --primary: #5a8bf0;
+  --primary-foreground: #06101f;
+  --destructive: #ef6a73;
+  --success: #4ade80;
+  --warning: #eab308;
+  --sidebar: #070d1a;
+  --sidebar-foreground: #94a3bd;
+  --sidebar-active: #15264a;
+  --chart-1: #5a8bf0;
+  --chart-2: #2dd4bf;
+  --chart-3: #f0b04a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}

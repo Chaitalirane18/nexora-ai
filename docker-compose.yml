@@ -1,0 +1,73 @@
+name: nexora
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: ${DB_NAME:-nexora}
+      POSTGRES_USER: ${DB_USER:-nexora}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-nexora_dev}
+    ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7.4-alpine
+    ports: ["127.0.0.1:${REDIS_PORT:-6380}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  ai-service:
+    profiles: [app]
+    build: ./ai-service
+    environment:
+      AI_SERVICE_KEY: ${AI_SERVICE_KEY:-dev-internal-key}
+    ports: ["127.0.0.1:${AI_SERVICE_PORT:-8000}:8000"]
+  backend:
+    profiles: [app]
+    build: ./backend
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      ai-service: {condition: service_started}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-nexora}
+      DB_USER: ${DB_USER:-nexora}
+      DB_PASSWORD: ${DB_PASSWORD:-nexora_dev}
+      REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-}
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_SERVICE_KEY: ${AI_SERVICE_KEY:-dev-internal-key}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-mock}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-20}
+      AI_RATE_LIMIT: ${AI_RATE_LIMIT:-30}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo@12345}
+      STORAGE_DIR: /data/uploads
+    volumes: [uploads:/data/uploads]
+    ports: ["127.0.0.1:${BACKEND_PORT:-8080}:8080"]
+  frontend:
+    profiles: [app]
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8080
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8080/ws}
+    depends_on: [backend]
+    ports: ["127.0.0.1:${FRONTEND_PORT:-3000}:3000"]
+volumes:
+  db-data:
+  uploads:

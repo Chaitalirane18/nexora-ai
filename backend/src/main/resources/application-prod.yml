@@ -1,0 +1,6 @@
+nexora:
+  cookie-secure: true
+  log-links: false
+springdoc:
+  api-docs.enabled: false
+  swagger-ui.enabled: false

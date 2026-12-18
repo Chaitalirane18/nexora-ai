@@ -1,0 +1,4 @@
+# Development-only profile. Seeds a demo organization. Never activate in production.
+nexora:
+  demo:
+    password: ${DEMO_PASSWORD:Demo@12345}
